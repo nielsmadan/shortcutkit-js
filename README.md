@@ -5,7 +5,7 @@ detection, persistence with migrations, a settings UI, a legend and discoverabil
 
 A port of the Swift packages [ShortcutKit](https://github.com/nielsmadan/ShortcutKit) and
 [ShortcutField](https://github.com/nielsmadan/ShortcutField). Pre-alpha: nothing is published yet.
-See [`docs/plan.md`](docs/plan.md).
+See [`docs/overview.md`](docs/overview.md).
 
 ## Packages
 

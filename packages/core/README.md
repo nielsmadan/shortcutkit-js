@@ -6,7 +6,7 @@ persistence with migrations and hint preferences. Pre-alpha; the API will change
 `core` uses no DOM or Node APIs; it needs only `setTimeout`, `clearTimeout` and `console` from its
 environment. Hosts feed it key and mouse inputs and supply a store. `@shortcutkit/dom` provides
 browser input, keyboard layout lookup and a localStorage store, and `@shortcutkit/react` provides
-React hooks; a Tauri package is planned in
+React hooks, and `@shortcutkit/tauri` provides the Tauri store, global hotkeys and menu sync in
 [shortcutkit-js](https://github.com/nielsmadan/shortcutkit-js).
 
 ```bash

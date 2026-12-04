@@ -11,8 +11,8 @@ Electron and plain web later. It is a port of the Swift packages
 [ShortcutField](https://github.com/nielsmadan/ShortcutField). The Swift code and its tests are the
 behavioural spec; port behaviour, not AppKit mechanics.
 
-Status: pre-alpha. The plan, the decisions behind it and the open questions are in
-[`docs/plan.md`](docs/plan.md).
+Status: pre-alpha. Design docs and decision records start at [`docs/overview.md`](docs/overview.md);
+open work is tracked in the cadet project `shortcutkit-js`.
 
 ## Layout
 
@@ -77,21 +77,22 @@ smoke run, `pnpm --filter @shortcutkit/example-tauri-app smoke`, must pass after
 - `dom` reads `window`, `navigator` and `localStorage` only when its functions run, with each
   injectable through options, and warns through core's `Logger`.
 - Consuming an input means `preventDefault` plus `stopPropagation`; already-prevented events are
-  skipped, and a consumed press's follow-up mouse events are consumed too. See "DOM input" in
-  `docs/plan.md`. The press rule lives in `packages/dom/src/press.ts`, shared by `attachInput`,
+  skipped, and a consumed press's follow-up mouse events are consumed too. See
+  [`docs/input.md`](docs/input.md). The press rule lives in `packages/dom/src/press.ts`, shared by `attachInput`,
   the recorder and its post-session guard; change it there.
-- The recorder's rules and the React adapter's contract are in "Recorder" and "React adapter" in
-  `docs/plan.md`. The React peer range is `^18.0.0 || ^19.0.0`: no React-19-only APIs.
+- The recorder's rules are in "Recorder" in [`docs/input.md`](docs/input.md) and the React adapter's
+  contract in "React adapter" in [`docs/architecture.md`](docs/architecture.md). The React peer range is `^18.0.0 || ^19.0.0`: no React-19-only APIs.
 - Third-party code: TanStack Hotkeys (MIT) is read, not depended on. Copy code only where it is
   full of gotchas; such a file starts with
   `// Portions adapted from TanStack Hotkeys (MIT); see THIRD_PARTY_NOTICES.md` and gets a row in
-  its package's `THIRD_PARTY_NOTICES.md` (in the package's `files`). See "Third-party code" in
-  `docs/plan.md`.
+  its package's `THIRD_PARTY_NOTICES.md` (in the package's `files`). See
+  [ADR 0012](docs/decisions/0012-third-party-code-is-read-not-depended-on.md).
 - Stores that see other windows' writes implement `onExternalChange`, and `syncRegistry` applies
   them. A store reports the value it holds now, unless its events are guaranteed to arrive in
   write order.
-- Tauri global hotkeys: the coordinator lock is main-thread only and only `on_shortcut` and
-  `unregister` are called; see the threading rule in "Tauri adapter" in `docs/plan.md`.
+- Tauri global hotkeys: the coordinator lock is main-thread only and only `on_shortcut`,
+  `unregister` and the read-only `is_registered` are called; see the threading rule under "Global
+  hotkeys" in [`docs/tauri-plugin.md`](docs/tauri-plugin.md).
 - `tauri-plugin-shortcutkit` depends on caret ranges; `Cargo.lock` pins. No `cargo update` beyond
   releases at least 14 days old.
 
