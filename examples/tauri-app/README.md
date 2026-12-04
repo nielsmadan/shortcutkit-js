@@ -5,10 +5,10 @@ A Tauri app built on `@shortcutkit/tauri` and `tauri-plugin-shortcutkit`: an `ed
 ## Run
 
 ```bash
-pnpm --filter @shortcutkit/example-tauri-app tauri dev
+pnpm run dev:tauri
 ```
 
-Run it from the repository root after `pnpm run build`, which the app reads the packages from. `tauri dev` starts Vite on <http://127.0.0.1:43173/> (`pnpm vite`) and builds the Rust crate in `src-tauri/`. Root `pnpm dev` does not start this app.
+Run it from the repository root. It runs `pnpm run build`, which the app reads the packages from, then `tauri dev` in this package. `tauri dev` starts Vite on <http://127.0.0.1:43173/> (`pnpm vite`) and builds the Rust crate in `src-tauri/`. Root `pnpm dev` does not start this app.
 
 The state file is `shortcuts.json` in `~/Library/Application Support/io.quantumcraft.shortcutkit.example/` on macOS.
 
@@ -46,7 +46,7 @@ WebView2's browser accelerator keys (`Ctrl+F`, `Ctrl+P`, `F5`, zoom) are on by d
 
 ## Manual checklist
 
-Not covered by the smoke run; run `tauri dev` and check each item.
+Not covered by the smoke run; run `pnpm run dev:tauri` and check each item.
 
 - A global shortcut pressed from another app: bind Show Window, hide the window, focus another app, press it, and the window shows and focuses.
 - Spotlight against `Cmd+Space`: bind a global action to it and see which one fires; the System collisions list names it.

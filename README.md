@@ -23,6 +23,7 @@ See [`docs/overview.md`](docs/overview.md).
 ```bash
 pnpm run setup
 pnpm dev          # build, watch the packages and serve the playgrounds at http://127.0.0.1:43171/ (plain web) and :43172 (React)
+pnpm run dev:tauri  # build, then run the Tauri example app
 pnpm run check-all
 pnpm test
 ```

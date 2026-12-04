@@ -38,6 +38,7 @@ pnpm workspace; Node 24+.
 ```bash
 pnpm run setup          # install locked dependencies, build, install Git hooks, run doctor
 pnpm dev                # build, then watch the packages and serve the playgrounds on :43171 and :43172
+pnpm run dev:tauri      # build, then run the Tauri example app (examples/tauri-app)
 pnpm run doctor         # verify dependencies and hook installation
 pnpm run build          # bundle every package with tsdown into its dist/
 pnpm run check-package  # build, pack, publint, attw, then type-check and run the README example
@@ -52,7 +53,7 @@ Publish with `pnpm --filter @shortcutkit/<name> publish`, core, dom, react and t
 version; `prepublishOnly` runs type-check, tests and `check-package`. A bare `pnpm pack` does not
 build. `tauri`'s `check-package` also runs `cargo package -p tauri-plugin-shortcutkit`.
 
-The Tauri example: `pnpm --filter @shortcutkit/example-tauri-app tauri dev`, see its README. Its
+The Tauri example: `pnpm run dev:tauri`, see its README. Its
 smoke run, `pnpm --filter @shortcutkit/example-tauri-app smoke`, must pass after any change to
 `packages/tauri` or `examples/tauri-app`; run `pnpm run build` first.
 
