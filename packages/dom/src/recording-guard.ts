@@ -37,6 +37,24 @@ function afterKeyUp(codes: ReadonlySet<string>, code: string): ReadonlySet<strin
   return without(codes, code);
 }
 
+export function heldKeyListeners(
+  target: EventTarget,
+  state: { held: ReadonlySet<string> },
+): ListenerEntry[] {
+  const onKeyDown = (event: Event) => {
+    const keyEvent = event as KeyboardEvent;
+    if (keyEvent.isComposing || keyEvent.keyCode === 229) return;
+    state.held = withHeld(state.held, keyEvent.code);
+  };
+  const onKeyUp = (event: Event) => {
+    state.held = afterKeyUp(state.held, (event as KeyboardEvent).code);
+  };
+  return [
+    [target, 'keydown', onKeyDown, true],
+    [target, 'keyup', onKeyUp, true],
+  ];
+}
+
 export function heldInputListeners(
   target: EventTarget,
   state: HeldInput,

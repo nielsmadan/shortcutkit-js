@@ -1,10 +1,12 @@
-import { useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
+import { useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
 import {
   conflictOccurrences,
   conflictSeverity,
+  createCommandCatalog,
   describeConflict,
   formatShortcut,
+  type CommandDefinition,
   type Conflict,
   type KeyBindingEntry,
   type MenuShortcut,
@@ -12,9 +14,11 @@ import {
   type ShortcutRegistry,
 } from '@shortcutkit/core';
 import {
+  CommandPalette,
   ShortcutKitProvider,
   type LayoutStore,
   ShortcutRecorder,
+  useCommandSource,
   useIsRecording,
   useRegistry,
   useRegistrySnapshot,
@@ -26,7 +30,7 @@ import {
   type GlobalHotkeys,
   type GlobalHotkeysSnapshot,
 } from '@shortcutkit/tauri';
-import { editor, findContext } from './contexts';
+import { editor, findContext, windowContext } from './contexts';
 
 export type WindowRole = 'main' | 'settings' | 'smoke-peer';
 
@@ -89,8 +93,34 @@ export function App({ registry, hotkeys, layout, role, menuShortcuts }: AppProps
         <GlobalSection hotkeys={hotkeys} />
         <RegistrySections hotkeys={hotkeys} menuShortcuts={menuShortcuts} />
       </main>
+      <PaletteHost />
     </ShortcutKitProvider>
   );
+}
+
+const TOOLS: readonly CommandDefinition[] = [
+  {
+    id: 'open-settings',
+    displayName: 'Open settings window',
+    subtitle: 'App',
+    keywords: ['preferences', 'bindings'],
+    execute: () => {
+      void openSettingsWindow().catch((error: unknown) => {
+        console.error('opening the settings window failed', error);
+      });
+    },
+  },
+];
+
+function PaletteHost(): ReactElement {
+  const registry = useRegistry();
+  const catalog = useMemo(() => createCommandCatalog(registry), [registry]);
+  const [open, setOpen] = useState(false);
+  useShortcutContext(windowContext, (action) => {
+    if (action === 'commandPalette') setOpen(true);
+  });
+  useCommandSource(catalog, 'app', TOOLS);
+  return <CommandPalette catalog={catalog} open={open} onOpenChange={setOpen} />;
 }
 
 function RegistrySections({

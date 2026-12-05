@@ -1,4 +1,4 @@
-import { rethrowAsync } from './rethrow';
+import { callSafely } from './rethrow';
 
 export interface Subscribers {
   readonly subscribe: (listener: () => void) => () => void;
@@ -22,13 +22,7 @@ export function createSubscribers(hooks: SubscriberHooks = {}): Subscribers {
       };
     },
     notify: () => {
-      [...listeners].forEach((listener) => {
-        try {
-          listener();
-        } catch (error) {
-          rethrowAsync(error);
-        }
-      });
+      [...listeners].forEach(callSafely);
     },
   };
 }

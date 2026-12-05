@@ -3,6 +3,7 @@ import { emitTo, listen } from '@tauri-apps/api/event';
 import type { BackgroundThrottlingPolicy } from '@tauri-apps/api/window';
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
 import {
+  createCommandCatalog,
   decodeRawState,
   formatShortcut,
   parseShortcut,
@@ -11,7 +12,7 @@ import {
   type Shortcut,
   type ShortcutRegistry,
 } from '@shortcutkit/core';
-import { createShortcutRecorder } from '@shortcutkit/dom';
+import { createCommandPaletteController, createShortcutRecorder } from '@shortcutkit/dom';
 import {
   attachGlobalHotkeys,
   bindingKeyString,
@@ -53,6 +54,7 @@ const GLOBAL_TIMEOUT_MS = 5000;
 const MENU_SYNC_TIMEOUT_MS = 5000;
 const MENU_UPDATE_SAVE = 'mod+shift+k';
 const HANDOVER_TIMEOUT_MS = 5000;
+const PALETTE_TIMEOUT_MS = 2000;
 const PEER_ATTACHED_EVENT = 'smoke://peer-attached';
 // @tauri-apps/api exports this enum as a type only.
 const NO_THROTTLING = 'disabled' as BackgroundThrottlingPolicy;
@@ -391,6 +393,87 @@ function systemShortcutsList({ systemShortcuts }: SmokeEnv): Promise<string> {
   return Promise.resolve(`${list.length} entries, first three: ${first}`);
 }
 
+async function commandPalette({ registry }: SmokeEnv): Promise<string> {
+  const dialog = document.createElement('dialog');
+  const input = document.createElement('input');
+  dialog.append(input);
+  const listeners = new Set<() => void>();
+  const changed = {
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+  const notify = () => listeners.forEach((listener) => listener());
+  const calls: string[] = [];
+  const fired: string[] = [];
+  let deactivate: (() => void) | undefined;
+  let stopFired: (() => void) | undefined;
+  let created: ReturnType<typeof createCommandPaletteController> | undefined;
+  try {
+    document.body.append(dialog);
+    deactivate = registry.activate(editor, (action) => {
+      calls.push(action);
+      notify();
+    });
+    stopFired = registry.onActionFired((event) => {
+      fired.push(`${event.contextId}.${event.actionId} ${event.source}`);
+      notify();
+    });
+    const palette = createCommandPaletteController(createCommandCatalog(registry), {
+      dialog,
+      input,
+    });
+    created = palette;
+    palette.open();
+    const before = palette.getSnapshot().results.length;
+    if (!registry.isSuspended) throw new Error('the registry is not suspended while open');
+    if (document.activeElement !== input) throw new Error('the input is not focused while open');
+    input.value = 'save';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    const filtered = await waitFor(
+      palette,
+      () => {
+        const { query, results } = palette.getSnapshot();
+        const action = results[0]?.command.action;
+        return (
+          query === 'save' &&
+          results.length < before &&
+          action?.contextId === 'editor' &&
+          action.actionId === 'save' &&
+          (results[0]?.highlight.length ?? 0) > 0
+        );
+      },
+      PALETTE_TIMEOUT_MS,
+    );
+    if (!filtered) {
+      const first = palette.getSnapshot().results[0]?.command;
+      throw new Error(`the first result for "save" is ${first?.displayName ?? 'missing'}`);
+    }
+    palette.execute();
+    if (dialog.open) throw new Error('the dialog is still open after execute');
+    if (registry.isSuspended) throw new Error('the registry is still suspended after execute');
+    const ran = await waitFor(
+      changed,
+      () => calls.length > 0 && fired.length > 0,
+      PALETTE_TIMEOUT_MS,
+    );
+    if (!ran) {
+      throw new Error(`the command did not run: handler ${calls.length}, events ${fired.length}`);
+    }
+    if (calls.length !== 1 || calls[0] !== 'save' || fired.length !== 1) {
+      throw new Error(`handler calls ${JSON.stringify(calls)}, events ${JSON.stringify(fired)}`);
+    }
+    if (fired[0] !== 'editor.save programmatic') throw new Error(`event was ${fired[0]}`);
+    return `"save" listed editor.save first; the handler ran once, reported "${fired[0]}"`;
+  } finally {
+    created?.destroy();
+    stopFired?.();
+    deactivate?.();
+    dialog.remove();
+  }
+}
+
 export const checks: readonly SmokeCheck[] = [
   { name: 'store-roundtrip', run: storeRoundtrip },
   { name: 'store-broadcast', run: storeBroadcast },
@@ -401,6 +484,7 @@ export const checks: readonly SmokeCheck[] = [
   { name: 'layout', run: layoutLookup },
   { name: 'system-shortcuts', run: systemShortcutsList },
   { name: 'global-handover', run: globalHandover },
+  { name: 'command-palette', run: commandPalette },
 ];
 
 async function runCheck(check: SmokeCheck, env: SmokeEnv): Promise<SmokeResult> {

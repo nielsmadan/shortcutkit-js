@@ -10,7 +10,7 @@ import {
 
 const LOG_LIMIT = 200;
 
-export type LogKind = 'fired' | 'debug' | 'sync' | 'save' | 'reload';
+export type LogKind = 'fired' | 'debug' | 'sync' | 'save' | 'reload' | 'command';
 
 function cell(row: HTMLTableRowElement, className: string, text: string): void {
   const td = row.insertCell();

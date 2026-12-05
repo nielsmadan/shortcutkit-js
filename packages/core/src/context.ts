@@ -9,6 +9,8 @@ export interface ActionDefinition {
   // `false` fires a held key once instead of repeating: for actions where each
   // invocation costs something, like deletions, toggles and sends.
   readonly allowsKeyRepeat?: boolean | undefined;
+  readonly includeInPalette?: boolean | undefined;
+  readonly keywords?: readonly string[] | undefined;
 }
 
 export interface ResolvedActionDefinition {
@@ -17,6 +19,8 @@ export interface ResolvedActionDefinition {
   readonly description: string | undefined;
   readonly defaults: readonly string[];
   readonly allowsKeyRepeat: boolean;
+  readonly includeInPalette: boolean;
+  readonly keywords: readonly string[];
 }
 
 export interface ShortcutContext<A extends string = string> {
@@ -62,6 +66,8 @@ export function defineContext<const A extends string>(
         description: definition.description,
         defaults,
         allowsKeyRepeat: definition.allowsKeyRepeat ?? true,
+        includeInPalette: definition.includeInPalette ?? true,
+        keywords: definition.keywords ?? [],
       },
     ];
   });

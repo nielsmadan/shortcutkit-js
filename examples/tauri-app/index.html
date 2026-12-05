@@ -36,6 +36,84 @@
         padding: 0.25rem 0.5rem;
         text-align: left;
       }
+      .command-palette {
+        display: none;
+        width: min(36rem, 90vw);
+        margin: 12vh auto auto;
+        padding: 0;
+        border: 1px solid #8884;
+        border-radius: 0.5rem;
+        overflow: hidden;
+      }
+      .command-palette[open] {
+        display: block;
+      }
+      .command-palette::backdrop {
+        background: #0006;
+      }
+      .command-palette-input {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 0;
+        border-bottom: 1px solid #8884;
+        font: inherit;
+        outline: none;
+      }
+      .command-palette-list {
+        max-height: 50vh;
+        margin: 0;
+        padding: 0.25rem;
+        overflow-y: auto;
+        list-style: none;
+      }
+      .command-palette-item {
+        display: flex;
+        gap: 0.5rem;
+        align-items: baseline;
+        padding: 0.4rem 0.75rem;
+        border-radius: 0.25rem;
+        cursor: default;
+      }
+      .command-palette-item[data-selected='true'] {
+        background: Highlight;
+        color: HighlightText;
+      }
+      .command-palette-title {
+        flex: 1;
+      }
+      .command-palette-match {
+        background: none;
+        color: inherit;
+        font-weight: 700;
+        text-decoration: underline;
+      }
+      .command-palette-subtitle {
+        font-size: 0.875em;
+        opacity: 0.7;
+      }
+      .command-palette-shortcut {
+        font: inherit;
+        font-size: 0.875em;
+        opacity: 0.8;
+      }
+      .command-palette-empty {
+        margin: 0;
+        padding: 1rem;
+        text-align: center;
+        opacity: 0.7;
+      }
+      .command-palette-status {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
     </style>
   </head>
   <body>

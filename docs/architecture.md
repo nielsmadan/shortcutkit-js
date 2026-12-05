@@ -16,7 +16,7 @@ what those do not.
 ```
 @shortcutkit/core          no DOM, no Node, no host APIs
   ^
-@shortcutkit/dom           browser input, recorder, layout, localStorage store
+@shortcutkit/dom           browser input, recorder, command palette, layout, localStorage store
   ^            ^
 @shortcutkit/react   @shortcutkit/tauri  +  tauri-plugin-shortcutkit (Rust)
 ```

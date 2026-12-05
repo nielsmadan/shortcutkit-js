@@ -1,4 +1,4 @@
-export type LogKind = 'fired' | 'debug' | 'sync' | 'save' | 'reload';
+export type LogKind = 'fired' | 'debug' | 'sync' | 'save' | 'reload' | 'command';
 
 export interface LogEntry {
   readonly id: number;

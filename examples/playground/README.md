@@ -22,7 +22,7 @@ Open the page in two tabs, rebind an action in one and watch `#bindings` and `#s
 - List: `#list-section`, `#list-items`, `#list-selection`.
 - Editor: `#editor-section`, `#editor-title`, `#editor-body`, `#editor-status`.
 - Mouse: `#mouse-section`, `#click-target`, `#click-count`, `#nav-status`, `#mouse-status`.
-- Overlays: `#help`, `#palette`.
+- Overlays: `#help`; the command palette is `dialog#palette.command-palette`.
 - Bindings: `table#bindings`, rows `tr#binding-<ctx>-<action>` with `button#reset-<ctx>-<action>`.
 - Rebinding: `form#rebind-form`, `select#rebind-action`, `input#rebind-input`, `button#rebind-apply`, `#rebind-error`, `button#reset-all`, `button#reload-store`.
 - Log: `input#debug-toggle`, `button#clear-log`, `ol#log`.

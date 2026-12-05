@@ -1,3 +1,5 @@
+export * from './command-filter';
+export * from './commands';
 export * from './conflicts';
 export * from './context';
 export * from './display';

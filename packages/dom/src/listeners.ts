@@ -68,3 +68,13 @@ export function pageExitListeners(
     [view, 'pagehide', onExit, false],
   ];
 }
+
+export function activeElementOf(node: Node): Element | null {
+  const root = node.getRootNode() as Partial<DocumentOrShadowRoot>;
+  return root.activeElement ?? node.ownerDocument?.activeElement ?? null;
+}
+
+export function focusWithoutScroll(element: Element): void {
+  if (activeElementOf(element) === element) return;
+  (element as Partial<HTMLElement>).focus?.({ preventScroll: true });
+}

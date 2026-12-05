@@ -1,6 +1,6 @@
 # @shortcutkit/dom
 
-Browser input for `@shortcutkit/core`: keyboard and mouse listeners, a shortcut recorder, text-input and IME gating, keyboard layout lookup and localStorage persistence. Pre-alpha; the API will change.
+Browser input for `@shortcutkit/core`: keyboard and mouse listeners, a shortcut recorder, a command palette controller, text-input and IME gating, keyboard layout lookup and localStorage persistence. Pre-alpha; the API will change.
 
 ```bash
 pnpm add @shortcutkit/core @shortcutkit/dom
@@ -75,6 +75,48 @@ While recording:
 `validate(shortcut)` returns a message to reject the shortcut. A rejection ends the session without calling `onCommit` and sets `rejection` to `{ reason: 'invalid', message, shortcut }`; a validator that throws does the same with the error's message and rethrows asynchronously. On Windows and Linux a key typed with AltGr sets `rejection` to `{ reason: 'altGraph' }` and is not recorded; AltGr on a key that types nothing new records as Ctrl+Alt on Windows. A rejection stays until the next commit or clear, or until `dismissRejection()`, after which the next AltGr character is reported again.
 
 When a session ends, keys still held stay guarded: their repeats are consumed and cannot fire the shortcut just recorded, and their `keyup`s are consumed, until each is released, a modifier is released, the window blurs or the page is hidden. The follow-up events of a consumed mouse press are consumed until the next press or non-modifier key. Callbacks run after the session has ended, so one may start another recorder or change shortcuts; a throwing callback is rethrown asynchronously.
+
+## Command palette
+
+`createCommandPaletteController(catalog, options)` runs a command palette over a `CommandCatalog` from `@shortcutkit/core` in a modal `<dialog>` you render. Like the recorder it is framework-neutral: `subscribe` and `getSnapshot` expose `{ open, query, results, selectedKey }`, where `results` are the catalog's `CommandMatch`es and `selectedKey` is a `Command.key`. The options are `dialog`, `input`, `onOpenChange(open)` and `debounceMs` (default 50); `setOptions` replaces them, and the elements are read on each `open()`, so getters work.
+
+```js
+const catalog = createCommandCatalog(registry);
+const dialog = document.querySelector('dialog.palette');
+const input = dialog.querySelector('input');
+const list = dialog.querySelector('ul');
+const palette = createCommandPaletteController(catalog, { dialog, input });
+
+palette.subscribe(() => {
+  const { results, selectedKey } = palette.getSnapshot();
+  list.replaceChildren(
+    ...results.map(({ command }) => {
+      const row = document.createElement('li');
+      row.dataset.commandKey = command.key;
+      row.setAttribute('role', 'option');
+      row.setAttribute('aria-selected', String(command.key === selectedKey));
+      row.textContent = command.displayName;
+      return row;
+    }),
+  );
+});
+
+registry.activate(app, (action) => {
+  if (action === 'commandPalette') palette.open();
+});
+```
+
+Bind the trigger yourself, for example `commandPalette: { displayName: 'Command Palette', defaults: 'mod+k', includeInPalette: false }`; the palette has no shortcut of its own.
+
+Rows: each row element carries `data-command-key` set to its `Command.key`. The controller finds rows by event delegation on the dialog: moving a mouse or pen over a row selects it, clicking a row runs it, and a `mousedown` anywhere in the dialog other than the input is prevented, so focus stays in the input. A click on the backdrop closes the palette when the press also started there.
+
+`open()` throws if the dialog or input is missing or not connected. Otherwise it calls `showModal()`, clears and focuses the input, lists the catalog's commands with the first selected, and calls `onOpenChange(true)`; calling it while open re-focuses the input and keeps the query. The controller listens to the input's `input` event, so typing updates `query` at once and the results after `debounceMs`, with the first row selected. Catalog changes while open refresh the results and keep the selection if its row survives; a refresh that changes nothing visible publishes nothing.
+
+Keys, read from `keydown` on the dialog: ArrowUp and ArrowDown move and wrap, Mod+ArrowUp and Mod+ArrowDown jump to the ends (Mod is Command on macOS, Ctrl elsewhere), Ctrl+K and Ctrl+J also move on macOS, Enter or NumpadEnter runs the selected command, and Escape closes. Handled keys are consumed; any extra modifier, Tab, other keys, IME composition and already-prevented events are left alone. `select(key)`, `move(direction)`, `setQuery(query)`, `execute(key?)` and `close()` do the same from code. The dialog's `cancel` event is prevented, and a `close` event, such as from a `method="dialog"` form, closes the palette.
+
+Running a command closes the session, closes the dialog, returns focus to the element focused before `open()` (if it is still connected and focus was left in the dialog or on the body), calls `onOpenChange(false)`, and only then runs the command in a `setTimeout`. A focus-scoped context is therefore active again when the command runs, and a command may open another dialog or the palette itself. Once accepted, a command always runs, even if `destroy()` follows. A registry command checks again that its context is active and warns through the catalog's logger if not. Registry commands cover every global context, the contexts active when the palette opened and any active now, so a context that deactivates when focus moves into the palette stays listed. Run a row through `execute(key)` rather than its `command.execute`: only `execute` resolves the key against the current results and closes the palette first.
+
+While open, the registry is suspended, so in-page shortcuts don't fire; global hotkeys and menu accelerators are not suspended. When the palette closes, keys still held are guarded as after a recording, so a held Enter's repeats don't reach the page. The click that runs a row is consumed, so it doesn't reach the page. `close()` publishes the closed snapshot and calls `onOpenChange(false)`; `destroy()` ends a session silently, without focus changes or callbacks, and leaves the controller usable.
 
 ## Keyboard layout
 

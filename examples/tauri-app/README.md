@@ -1,6 +1,6 @@
 # ShortcutKit Tauri example
 
-A Tauri app built on `@shortcutkit/tauri` and `tauri-plugin-shortcutkit`: an `editor` context (Save `Mod+S`, Find `Mod+F`, Go to Top `g g`), a global `app` context (Show Window `Ctrl+Alt+Meta+K`, which shows and focuses the `main` window) and an owner and paused indicator, an "Open settings window" button, a bindings table with a `<ShortcutRecorder>` and the global hotkey status per row, a "Reset all" button and lists of duplicate, system and menu collisions. Its shortcuts live in the plugin's state file, shared by every window of the app. Every window calls `attachGlobalHotkeys`; the first one owns the global hotkeys.
+A Tauri app built on `@shortcutkit/tauri` and `tauri-plugin-shortcutkit`: an `editor` context (Save `Mod+S`, Find `Mod+F`, Go to Top `g g`), a global `app` context (Show Window `Ctrl+Alt+Meta+K`, which shows and focuses the `main` window) and an owner and paused indicator, an "Open settings window" button, a command palette (`Mod+K`, the `window` context), a bindings table with a `<ShortcutRecorder>` and the global hotkey status per row, a "Reset all" button and lists of duplicate, system and menu collisions. Its shortcuts live in the plugin's state file, shared by every window of the app. Every window calls `attachGlobalHotkeys`; the first one owns the global hotkeys.
 
 ## Run
 
@@ -37,6 +37,7 @@ Checks:
 - `layout`: `tauriLayoutMap()` returns a non-empty map with `KeyA`; the character it maps to is reported, not checked.
 - `system-shortcuts`: the system shortcut list is not empty; its size and first three entries are reported.
 - `global-handover`: with a hidden `smoke-peer` window attached, `main` detaches and the peer owns the hotkeys, with the Show Window shortcut still registered; `main` attaches again behind the peer, and once the peer closes `main` owns them again.
+- `command-palette`: a palette opens in a throwaway `<dialog>`, focuses its input and suspends the registry; typing `save` lists `editor.save` first; running it closes the dialog and lifts the suspension, and the `editor` handler runs once, reported by `onActionFired` as `programmatic`.
 
 The checks live in `src/smoke.ts`.
 
@@ -55,4 +56,5 @@ Not covered by the smoke run; run `pnpm run dev:tauri` and check each item.
 - Recorder in WebKit: click, Enter and Space each start recording; a key held alone commits after 1 s; a middle-click is accepted as a step; holding the key past the commit does not start another step.
 - Recording a key that is currently a global hotkey: the Paused indicator reads "yes", the key reaches the recorder instead of firing the action, and the hotkey is registered again afterwards.
 - Owner handover: open the settings window after `main` and check its owner indicator shows `main` as owner ("another window" in `settings`), close `main`, then press the Show Window hotkey from another app: the `settings` window comes forward and its owner indicator reads "this window".
+- Command palette: `Mod+K` opens it with focus in the input; typing filters and highlights; Enter on "Open settings window" closes the palette and opens the settings window; Escape and a backdrop click close it and focus returns to where it was.
 - Windows only: WebView2 browser keys (`Ctrl+F`, `Ctrl+P`, `F5`, zoom) do nothing in the page and can be bound and recorded.

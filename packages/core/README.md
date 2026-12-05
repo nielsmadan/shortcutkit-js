@@ -55,6 +55,36 @@ Stores that see writes from other windows implement `SyncedShortcutStore.onExter
 reporting the store's current value as `load()` would resolve it.
 `syncRegistry(registry, store)` applies those writes, while unsaved local edits stay in charge.
 
+## Command palette
+
+Actions are listed in a command palette unless declared with `includeInPalette: false`, which is
+independent of `includeInSettings`. `keywords` adds search terms that don't show in the list.
+
+```ts
+const catalog = createCommandCatalog(registry);
+const remove = catalog.addSource('files', (query) => [
+  { id: 'open', displayName: `Open "${query}"`, execute: () => {} },
+]);
+const matches = catalog.commands('save', { contextIds: ['editor'] });
+```
+
+`createCommandCatalog(registry, { logger })` lists the registry's commands, then those of each
+source in registration order, filtered by a fuzzy match over the display name, the subtitle (an
+action's description, else its context name) and the keywords. Shortcut text isn't searched. Each
+`CommandMatch` carries its score and the display name's matched code-point indices, which
+`splitHighlight(text, highlight)` turns into runs. The registry commands cover every global
+context, the active contexts and any `contextIds` passed, so a focus-scoped context stays listed
+while the palette itself holds focus. Running one re-checks that its context is still active; if
+not, it logs a warning and does nothing.
+
+A source is a list of `CommandDefinition`s or a synchronous provider `(query) => definitions`,
+called with the trimmed query on every `commands()` call. `addSource` returns an idempotent remover
+and throws on an empty or duplicate source id. A source that throws, or yields an empty or
+duplicate command id, is skipped for that call and warned about once per distinct message, so
+arbitrary typed text can't break the palette. Call `catalog.invalidate()` when a provider's output
+changes; `catalog.subscribe` also fires on source changes and on every registry snapshot change.
+`sameCommandMatches(a, b)` compares two result lists by what a renderer shows.
+
 ## License
 
 MIT

@@ -9,10 +9,10 @@ import {
 } from '@shortcutkit/core';
 import { altGraphUse } from './altgraph';
 import { eventModifiers, keyboardInput, mouseInput } from './input';
-import { consumeEvent, isNode, listenAll, whileLive } from './listeners';
+import { consumeEvent, focusWithoutScroll, isNode, listenAll, whileLive } from './listeners';
 import { createPressArm } from './press';
 import { guardHeldInput, heldInputListeners, withHeld, type HeldInput } from './recording-guard';
-import { rethrowAsync } from './rethrow';
+import { callSafely, rethrowAsync } from './rethrow';
 import { createSubscribers, type Subscribers } from './subscribers';
 import { composedTarget } from './text-input';
 
@@ -160,13 +160,6 @@ function callbackFor(ending: Ending, options: RecorderOptions): (() => void) | u
   }
 }
 
-function focusElement(element: Element | undefined): void {
-  if (element === undefined) return;
-  const root = element.getRootNode() as Partial<DocumentOrShadowRoot>;
-  if (root.activeElement === element) return;
-  (element as Partial<HTMLElement>).focus?.({ preventScroll: true });
-}
-
 export function createShortcutRecorder(
   registry: RecorderRegistry,
   initialOptions: RecorderOptions,
@@ -194,11 +187,7 @@ export function createShortcutRecorder(
     publish({ recording: false, steps: [], rejection: rejectionAfter(ending, snapshot.rejection) });
     syncStatus(recording);
     // Last, so the callback sees the ended session and may start another recorder.
-    try {
-      callback?.();
-    } catch (error) {
-      rethrowAsync(error);
-    }
+    callSafely(callback);
   };
 
   const finalize = () => {
@@ -327,7 +316,7 @@ export function createShortcutRecorder(
     // The preempted recorder's onCancel and the element's focus handlers can end this session.
     previous?.preempt();
     if (session !== current) return;
-    focusElement(options.element);
+    if (options.element !== undefined) focusWithoutScroll(options.element);
     if (session !== current) return;
     publish({ recording: true, steps: [], rejection: snapshot.rejection });
     syncStatus(recording);

@@ -7,3 +7,11 @@ export {
   type ShortcutRecorderProps,
   type UseShortcutRecorderResult,
 } from './recorder';
+export {
+  CommandPalette,
+  useCommandPalette,
+  useCommandSource,
+  type CommandPaletteProps,
+  type UseCommandPaletteOptions,
+  type UseCommandPaletteResult,
+} from './command-palette';

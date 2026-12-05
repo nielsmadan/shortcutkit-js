@@ -83,6 +83,9 @@ smoke run, `pnpm --filter @shortcutkit/example-tauri-app smoke`, must pass after
   the recorder and its post-session guard; change it there.
 - The recorder's rules are in "Recorder" in [`docs/input.md`](docs/input.md) and the React adapter's
   contract in "React adapter" in [`docs/architecture.md`](docs/architecture.md). The React peer range is `^18.0.0 || ^19.0.0`: no React-19-only APIs.
+- The command palette runs a command after closing, in `setTimeout(0)`, so focus-scoped contexts
+  are active again; see [`docs/command-palette.md`](docs/command-palette.md) before changing that
+  order.
 - Third-party code: TanStack Hotkeys (MIT) is read, not depended on. Copy code only where it is
   full of gotchas; such a file starts with
   `// Portions adapted from TanStack Hotkeys (MIT); see THIRD_PARTY_NOTICES.md` and gets a row in

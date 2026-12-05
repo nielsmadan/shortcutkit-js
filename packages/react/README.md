@@ -158,3 +158,105 @@ Enter and Space start a recording through the browser's button activation, after
 `useIsRecording()` is `true` while any recorder of the provider's registry is recording, for example to show an indicator or hide hints. Starting a recorder cancels any other one of the same registry.
 
 `useShortcutRecorder({ onCommit, onClear, onCancel, validate, idleTimeoutMs })` is the hook behind the component, for building your own field. It returns a `UseShortcutRecorderResult`, `{ recording, steps, rejection, ref, start, cancel, dismissRejection }`: put `ref` on the element that receives focus while recording, call `start()` from its click handler, and call `dismissRejection()` to hide a rejection that no longer applies, such as after the value changes. The latest options are used whenever an event arrives. It listens on `window` whatever the provider's `input` target, so a field in a portal records too.
+
+## Command palette
+
+`<CommandPalette catalog={catalog} open={open} onOpenChange={setOpen} />` is a searchable list of the registry's actions and your own commands, in a modal `<dialog>`. It needs `<ShortcutKitProvider>` and a `CommandCatalog` from `createCommandCatalog(registry)` in `@shortcutkit/core`. Create the catalog once, next to the registry, not during render: a new catalog rebuilds the palette, and `useCommandSource` adds commands only to the catalog it is given. It is unstyled, like the recorder. There is no built-in trigger: bind your own action and open the palette from its handler, and keep that action out of the list with `includeInPalette: false`.
+
+```tsx
+const app = defineContext({
+  id: 'app',
+  actions: {
+    commandPalette: { displayName: 'Command Palette', defaults: 'mod+k', includeInPalette: false },
+  },
+});
+
+function App({ catalog }: { catalog: CommandCatalog }) {
+  const [open, setOpen] = useState(false);
+  useShortcutContext(app, (action) => {
+    if (action === 'commandPalette') setOpen(true);
+  });
+  useCommandSource(catalog, 'tools', [
+    { id: 'clear', displayName: 'Clear log', execute: clearLog },
+  ]);
+  return <CommandPalette catalog={catalog} open={open} onOpenChange={setOpen} />;
+}
+```
+
+The component is controlled, and the parent must honour `onOpenChange(false)`: the palette also closes itself when a command runs, on Escape and on a backdrop click, and `open` has to follow. Setting `open` to `false` closes it without calling `onOpenChange`. While it is open the registry is suspended, so in-page shortcuts do not fire; global hotkeys and menu accelerators still do. A chosen command runs after the palette has closed and focus is back where it was, so focus-scoped contexts are active again; it runs even if the palette unmounts at once.
+
+- `useCommandSource(catalog, id, source)` adds commands for as long as the component is mounted. `source` is an array of `{ id, displayName, subtitle?, keywords?, shortcut?, execute }`, or a function of the query returning one. Passing a new array or function re-lists the commands. `id` is part of each command's key and must be unique among the catalog's sources, so a second mounted component using the same `id` throws.
+- `useCommandPalette(catalog, { open, onOpenChange, debounceMs })` is the hook behind the component, for building your own markup. It returns `{ open, query, results, selectedKey, dialogRef, inputRef, select, move, execute }`. Put `dialogRef` on a `<dialog>` and `inputRef` on an uncontrolled `<input>` inside it, and give each row `data-command-key={command.key}`. Run a row with `execute(key)`, not its `command.execute`, so the palette closes and focus returns before the command runs.
+- Props of `<CommandPalette>`: `label` (`Command palette`), `placeholder` (`Search commands`), `emptyText` (`No commands found`), `formatCount` (a function of the count, default "n commands found", announced in a live region; it gets a count of at least 1, and an empty list announces `emptyText`) and `className`, added to the dialog.
+
+Markup: `dialog.command-palette > input.command-palette-input[role=combobox]`, `ul.command-palette-list[role=listbox] > li.command-palette-item[role=option][data-selected]` with `.command-palette-title` (matched characters in `mark.command-palette-match`), `.command-palette-subtitle` and `kbd.command-palette-shortcut`, then `p.command-palette-empty` and a visually hidden `.command-palette-status`. A starting point:
+
+```css
+.command-palette {
+  display: none;
+  width: min(36rem, 90vw);
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 1px solid #8884;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.command-palette[open] {
+  display: block;
+}
+.command-palette::backdrop {
+  background: #0006;
+}
+.command-palette-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid #8884;
+  font: inherit;
+  outline: none;
+}
+.command-palette-list {
+  max-height: 50vh;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+}
+.command-palette-item {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.25rem;
+  cursor: default;
+}
+.command-palette-item[data-selected='true'] {
+  background: Highlight;
+  color: HighlightText;
+}
+.command-palette-title {
+  flex: 1;
+}
+.command-palette-match {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.command-palette-subtitle {
+  font-size: 0.875em;
+  opacity: 0.7;
+}
+.command-palette-shortcut {
+  font: inherit;
+  font-size: 0.875em;
+  opacity: 0.8;
+}
+.command-palette-empty {
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  opacity: 0.7;
+}
+```

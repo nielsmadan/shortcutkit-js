@@ -3,7 +3,7 @@ import { defineContext, type ShortcutContext } from '@shortcutkit/core';
 export const app = defineContext({
   id: 'app',
   actions: {
-    commandPalette: { displayName: 'Command Palette', defaults: 'mod+k' },
+    commandPalette: { displayName: 'Command Palette', defaults: 'mod+k', includeInPalette: false },
     showHelp: { displayName: 'Show Help', defaults: 'shift+slash' },
     navigateBack: { displayName: 'Navigate Back', defaults: 'button4' },
     navigateForward: { displayName: 'Navigate Forward', defaults: 'button5' },
@@ -17,7 +17,7 @@ export const list = defineContext({
   id: 'list',
   actions: {
     goToTop: { displayName: 'Go to Top', defaults: 'g g' },
-    goToEnd: { displayName: 'Go to End', defaults: 'g e' },
+    goToEnd: { displayName: 'Go to End', defaults: 'g e', keywords: ['bottom', 'last'] },
     nextItem: { displayName: 'Next Item', defaults: 'j' },
     previousItem: { displayName: 'Previous Item', defaults: 'k' },
     deleteItem: { displayName: 'Delete Item', defaults: 'mod+backspace', allowsKeyRepeat: false },
@@ -27,7 +27,7 @@ export const list = defineContext({
 export const editor = defineContext({
   id: 'editor',
   actions: {
-    save: { displayName: 'Save', defaults: 'mod+s' },
+    save: { displayName: 'Save', defaults: 'mod+s', keywords: ['write', 'store'] },
     togglePreview: { displayName: 'Toggle Preview', defaults: 'p' },
     leaveField: { displayName: 'Leave Field', defaults: 'escape' },
   },

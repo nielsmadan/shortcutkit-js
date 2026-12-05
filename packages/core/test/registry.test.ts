@@ -88,6 +88,8 @@ describe('context declarations', () => {
       description: undefined,
       defaults: ['mod+s'],
       allowsKeyRepeat: true,
+      includeInPalette: true,
+      keywords: [],
     });
   });
 

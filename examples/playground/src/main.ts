@@ -1,4 +1,5 @@
 import {
+  createCommandCatalog,
   createRegistry,
   parseShortcut,
   ShortcutParseError,
@@ -17,6 +18,7 @@ import {
   localStorageStore,
 } from '@shortcutkit/dom';
 import { app, contexts, editor, findContext, list } from './contexts';
+import { createPalette } from './palette';
 import { appendLog, renderActive, renderBindings, renderList, type LogKind } from './view';
 
 const STORE_KEY = 'shortcutkit.playground';
@@ -108,7 +110,29 @@ registry.onSaveResult((result) => {
   refreshStored();
 });
 
-const palette = byId('palette');
+const catalog = createCommandCatalog(registry);
+catalog.addSource('tools', [
+  {
+    id: 'clear-log',
+    displayName: 'Clear log',
+    subtitle: 'Playground',
+    keywords: ['empty', 'reset'],
+    execute: () => log.replaceChildren(),
+  },
+]);
+catalog.addSource('log-query', (query) =>
+  query.trim() === ''
+    ? []
+    : [
+        {
+          id: 'log-query',
+          displayName: `Log: ${query}`,
+          subtitle: 'Playground',
+          execute: () => write('command', `command log: ${query}`),
+        },
+      ],
+);
+const { controller: palette } = createPalette(catalog, byId<HTMLDialogElement>('palette'), layout);
 const help = byId('help');
 const navStatus = byId('nav-status');
 const mouseStatus = byId('mouse-status');
@@ -116,7 +140,7 @@ const mouseStatus = byId('mouse-status');
 registry.activate(app, (action) => {
   switch (action) {
     case 'commandPalette':
-      palette.hidden = !palette.hidden;
+      palette.open();
       break;
     case 'showHelp':
       help.hidden = !help.hidden;

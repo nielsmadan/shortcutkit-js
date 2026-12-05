@@ -14,6 +14,8 @@ Open work is tracked as tasks in the cadet project **`shortcutkit-js`**, not in 
   recorder, its post-session guard and AltGr.
 - [tauri-plugin.md](tauri-plugin.md): the Tauri plugin's Rust/TS split, commands and
   permissions, the state file and its revisions, global hotkeys and their threading rule.
+- [command-palette.md](command-palette.md): the palette's split across core, dom and react, the
+  rules its controller keeps, and where it differs from Swift ShortcutKitCommands.
 - [reference/tauri-webview-input.md](reference/tauri-webview-input.md): how WKWebView actually
   delivers keys, menu accelerators, dead keys and gestures, as verified by the input spike.
 - [Decisions](#decisions): why things are the way they are.
@@ -49,3 +51,7 @@ Append-only: a replaced decision gets a new ADR and its status line points to it
   `tauri-plugin-global-shortcut`, with one owner window
 - [0012](decisions/0012-third-party-code-is-read-not-depended-on.md) Third-party code is read, not
   depended on; copies carry notices
+- [0013](decisions/0013-palette-runs-commands-after-closing.md) The palette runs a command after
+  closing, with contexts pinned at open
+- [0014](decisions/0014-palette-deviations-from-shortcutkitcommands.md) Command palette deviations
+  from Swift ShortcutKitCommands

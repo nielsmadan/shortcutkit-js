@@ -1,18 +1,29 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactElement,
+} from 'react';
 import {
   conflictSeverity,
+  createCommandCatalog,
   describeConflict,
   formatShortcut,
   stepLabel,
   usLayout,
+  type CommandDefinition,
   type KeyBindingEntry,
   type Platform,
   type Shortcut,
   type ShortcutRegistry,
 } from '@shortcutkit/core';
 import {
+  CommandPalette,
   ShortcutKitProvider,
   ShortcutRecorder,
+  useCommandSource,
   useFocusShortcutContext,
   useIsRecording,
   useRegistry,
@@ -54,6 +65,7 @@ interface PlaygroundProps {
 
 function Playground({ layout, log, platformLabel, override }: PlaygroundProps): ReactElement {
   const registry = useRegistry();
+  const catalog = useMemo(() => createCommandCatalog(registry), [registry]);
   const [debug, setDebug] = useState(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -91,10 +103,40 @@ function Playground({ layout, log, platformLabel, override }: PlaygroundProps): 
     });
   }, [registry, layout, log, debug]);
 
+  const tools = useMemo<readonly CommandDefinition[]>(
+    () => [
+      {
+        id: 'clear-log',
+        displayName: 'Clear log',
+        subtitle: 'Playground',
+        keywords: ['empty', 'reset'],
+        execute: () => log.clear(),
+      },
+    ],
+    [log],
+  );
+  const logQuery = useMemo(
+    () =>
+      (query: string): readonly CommandDefinition[] =>
+        query.trim() === ''
+          ? []
+          : [
+              {
+                id: 'log-query',
+                displayName: `Log: ${query}`,
+                subtitle: 'Playground',
+                execute: () => log.write('command', `command log: ${query}`),
+              },
+            ],
+    [log],
+  );
+  useCommandSource(catalog, 'tools', tools);
+  useCommandSource(catalog, 'log-query', logQuery);
+
   useShortcutContext(app, (action) => {
     switch (action) {
       case 'commandPalette':
-        setPaletteOpen((open) => !open);
+        setPaletteOpen(true);
         break;
       case 'showHelp':
         setHelpOpen((open) => !open);
@@ -131,15 +173,7 @@ function Playground({ layout, log, platformLabel, override }: PlaygroundProps): 
         <LogSection log={log} debug={debug} onDebugChange={setDebug} />
         <PersistenceSection log={log} saveStatus={saveStatus} />
       </main>
-      <div
-        id="palette"
-        className="overlay"
-        role="dialog"
-        aria-label="Command palette"
-        hidden={!paletteOpen}
-      >
-        Command palette (Mod+K to close)
-      </div>
+      <CommandPalette catalog={catalog} open={paletteOpen} onOpenChange={setPaletteOpen} />
       <div id="help" className="overlay" role="dialog" aria-label="Help" hidden={!helpOpen}>
         Help (? to close)
       </div>
