@@ -21,19 +21,19 @@
     "test": "pnpm -r --if-present test && cargo test --workspace"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
+    "@arethetypeswrong/cli": "0.18.6",
     "@eslint/js": "10.0.1",
-    "eslint": "10.13.0",
-    "eslint-config-prettier": "10.1.8",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
     "eslint-plugin-react-hooks": "7.1.1",
-    "globals": "17.13.0",
-    "happy-dom": "21.0.3",
-    "lefthook": "2.2.2",
-    "prettier": "3.9.10",
+    "globals": "17.15.0",
+    "happy-dom": "21.0.4",
+    "lefthook": "2.3.3",
+    "prettier": "3.10.3",
     "publint": "0.3.25",
-    "tsdown": "0.23.1",
+    "tsdown": "0.23.11",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.71.2",
-    "vitest": "5.0.5"
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
   }
 }
