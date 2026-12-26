@@ -1,0 +1,5 @@
+/.github/CODEOWNERS @nielsmadan
+/packages/core/package.json @nielsmadan
+/packages/dom/package.json @nielsmadan
+/packages/react/package.json @nielsmadan
+/packages/tauri/package.json @nielsmadan
