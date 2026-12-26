@@ -11,6 +11,6 @@
     "@shortcutkit/dom": "workspace:*"
   },
   "devDependencies": {
-    "vite": "8.3.4"
+    "vite": "8.4.4"
   }
 }
